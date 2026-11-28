@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -64,6 +63,25 @@ body{background:radial-gradient(circle at top,#161d31,#070a12);color:white;paddi
 .my-win{color:#ffc107;font-size:12px;font-weight:bold;margin-top:8px}
 .empty{text-align:center;padding:30px 10px;color:#71809e;font-size:13px}
 .small-btn{background:#263352;border:0;color:white;padding:8px;border-radius:8px;margin-top:8px}
+
+/* TRANSACTION HISTORY STYLES */
+.tx-section{margin:18px 14px 10px}
+.tx-header{font-family:Orbitron;font-size:14px;color:#ffc107;margin-bottom:10px}
+.tx-filters{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto}
+.tx-filter{flex:1;padding:7px 4px;background:#121827;border:1px solid #263352;color:#8c9bbd;border-radius:8px;font-size:10px;font-weight:bold;text-align:center;cursor:pointer}
+.tx-filter.active{background:#ff5722;color:black;border-color:#ff5722}
+.tx-card{background:#121827;border:1px solid #263352;border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.tx-left h5{font-size:14px;color:white;margin-bottom:3px}
+.tx-left p{font-size:11px;color:#8c9bbd}
+.tx-right{text-align:right}
+.tx-amt{font-family:Orbitron;font-size:14px;font-weight:bold}
+.tx-plus{color:#00e676}
+.tx-minus{color:#ff5252}
+.tx-badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:5px;margin-top:3px;font-weight:bold}
+.badge-DEPOSIT{background:#00e67622;color:#00e676;border:1px solid #00e676}
+.badge-WIN{background:#ffc10722;color:#ffc107;border:1px solid #ffc107}
+.badge-WITHDRAW{background:#ff980022;color:#ff9800;border:1px solid #ff9800}
+.badge-LOSE{background:#ff525222;color:#ff5252;border:1px solid #ff5252}
 </style>
 </head>
 <body>
@@ -148,6 +166,19 @@ body{background:radial-gradient(circle at top,#161d31,#070a12);color:white;paddi
 <input id="witCoins" type="number" placeholder="कितने Coins निकालने हैं?">
 <button class="action-btn wit-btn" style="width:100%" onclick="submitWithdraw()">WITHDRAW 🚀</button>
 </div>
+
+<!-- TRANSACTION HISTORY -->
+<div class="tx-section">
+<div class="tx-header">📜 TRANSACTION HISTORY</div>
+<div class="tx-filters">
+<div class="tx-filter active" onclick="filterTx('ALL',this)">ALL</div>
+<div class="tx-filter" onclick="filterTx('DEPOSIT',this)">DEPOSIT</div>
+<div class="tx-filter" onclick="filterTx('WITHDRAW',this)">WITHDRAW</div>
+<div class="tx-filter" onclick="filterTx('WIN',this)">WIN</div>
+<div class="tx-filter" onclick="filterTx('LOSE',this)">LOSE</div>
+</div>
+<div id="txList"><div class="empty">कोई Transaction नहीं है।</div></div>
+</div>
 </div>
 
 <div class="bottom-nav">
@@ -186,6 +217,8 @@ let currentSub='SOLO';
 let user=null;
 let userCoins=0;
 let allMatches={};
+let userTransactions=[];
+let currentTxFilter='ALL';
 
 try{
 user=JSON.parse(localStorage.getItem('ar_user'));
@@ -211,6 +244,24 @@ return String(s??'').replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
+function formatDate(ts){
+if(!ts)return '';
+const d=new Date(ts);
+return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+async function addTransaction(uid,name,type,coins,detail){
+const tx={
+uid:String(uid),
+name:name||'',
+type, // 'DEPOSIT', 'WITHDRAW', 'WIN', 'LOSE'
+coins:Number(coins)||0,
+detail:detail||'',
+createdAt:Date.now()
+};
+await request('transactions',{method:'POST',body:JSON.stringify(tx)});
+}
+
 async function initApp(){
 if(!user){
 $('loginModal').style.display='flex';
@@ -219,6 +270,7 @@ return;
 $('playerTag').innerText=`👤 ${user.name} (UID: ${user.uid})`;
 await syncUser();
 await loadMatches();
+await loadTransactions();
 }
 
 async function saveLogin(){
@@ -252,6 +304,53 @@ $('topCoins').innerText=userCoins;
 $('walletCoins').innerText=userCoins;
 }
 }catch(e){console.log(e);}
+}
+
+async function loadTransactions(){
+if(!user)return;
+try{
+const data=await request('transactions')||{};
+userTransactions=Object.entries(data)
+.map(([id,t])=>({id,...t}))
+.filter(t=>String(t.uid)===String(user.uid))
+.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+renderTransactions();
+}catch(e){
+$('txList').innerHTML='<div class="empty">Transaction लोड नहीं हो पाए।</div>';
+}
+}
+
+function filterTx(type,el){
+currentTxFilter=type;
+document.querySelectorAll('.tx-filter').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+renderTransactions();
+}
+
+function renderTransactions(){
+const list=currentTxFilter==='ALL'
+?userTransactions
+:userTransactions.filter(t=>t.type===currentTxFilter);
+
+if(!list.length){
+$('txList').innerHTML='<div class="empty">कोई Transaction नहीं है।</div>';
+return;
+}
+
+$('txList').innerHTML=list.map(t=>{
+const isPlus=(t.type==='DEPOSIT'||t.type==='WIN');
+return `
+<div class="tx-card">
+<div class="tx-left">
+<h5>${safe(t.detail||t.type)}</h5>
+<p>${formatDate(t.createdAt)}</p>
+</div>
+<div class="tx-right">
+<div class="tx-amt ${isPlus?'tx-plus':'tx-minus'}">${isPlus?'+':'-'}🪙 ${Number(t.coins)||0}</div>
+<span class="tx-badge badge-${safe(t.type)}">${safe(t.type)}</span>
+</div>
+</div>`;
+}).join('');
 }
 
 async function loadMatches(){
@@ -340,7 +439,6 @@ if(!m)return popup('ERROR','मैच नहीं मिला!');
 if(m.result||m.status==='completed')return popup('INFO','यह मैच पूरा हो चुका है!');
 
 try{
-// Latest data पढ़ें
 const latest=await request('matches/'+id);
 if(!latest||latest.result)return popup('INFO','यह मैच बंद हो चुका है!');
 const players=latest.players||{};
@@ -356,7 +454,6 @@ if(balance<fee)return popup('LOW COINS','Wallet में Coins कम हैं
 
 const newBalance=balance-fee;
 
-// दोनों बदलाव एक साथ भेजें
 const updates={};
 updates['users/'+user.uid+'/coins']=newBalance;
 updates['matches/'+id+'/players/'+user.uid]={name:user.name,uid:user.uid};
@@ -368,8 +465,13 @@ body:JSON.stringify(updates)
 });
 if(!res.ok)throw new Error('Join failed: '+res.status);
 
+if(fee>0){
+await addTransaction(user.uid,user.name,'LOSE',fee,'Match Entry: '+latest.title);
+}
+
 await syncUser();
 await loadMatches();
+await loadTransactions();
 popup('🎉 MATCH JOINED!',`${latest.title} ज्वाइन हो गया! ${fee} Coins काट लिए गए।`);
 }catch(e){popup('ERROR',e.message);}
 }
@@ -404,6 +506,7 @@ const won=winners.some(p=>String(p.uid)===String(user.uid));
 const me=winners.find(p=>String(p.uid)===String(user.uid));
 return won?`<div class="winner-card">
 <h4>🏆 YOU ARE A WINNER!</h4>
+
 <div class="winner-player">🪙 आपके Coins: <strong>+${me.prize}</strong></div>
 </div>`:'<p class="muted" style="margin-top:8px">Result घोषित हो गया है। इस मैच में आप Winner नहीं बने।</p>';
 }
@@ -445,6 +548,7 @@ el.classList.add('active');
 if(user){
 syncUser();
 loadMatches();
+if(name==='wallet')loadTransactions();
 }
 }
 
@@ -488,7 +592,9 @@ body:JSON.stringify(updates)
 if(!res.ok)throw new Error('Wallet update failed');
 
 await request('withdraws',{method:'POST',body:JSON.stringify(newReq)});
+await addTransaction(user.uid,user.name,'WITHDRAW',amt,'Withdraw to UPI: '+upi);
 await syncUser();
+await loadTransactions();
 $('witUpi').value='';
 $('witCoins').value='';
 popup('WITHDRAW SENT!',`${amt} Coins की Request भेज दी गई है।`);
