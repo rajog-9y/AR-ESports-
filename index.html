@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ AR ESPORTS ⚡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Rajdhani',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#161d31,#070a12);color:white;padding-bottom:85px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0f1524;border-bottom:1px solid #ff5722;position:sticky;top:0;z-index:100}
+.logo{font-family:Orbitron;font-size:15px;font-weight:900;color:#ffc107}
+.wallet-pill{background:#1e273d;border:1px solid #ffc107;padding:7px 13px;border-radius:25px;color:#ffc107;font-weight:bold}
+.screen{display:none}
+.screen.active{display:block}
+.hero-banner{margin:14px;padding:17px;border-radius:16px;background:linear-gradient(135deg,#ff5722,#b71c1c);border:1px solid #ffc107}
+.hero-tag{font-size:12px;color:#ffc107;font-weight:bold}
+.hero-banner h2{font-family:Orbitron;font-size:17px;margin-top:8px}
+.hero-banner p{font-size:13px;margin-top:5px;color:#ffe0b2}
+.main-tabs,.shot-tabs,.sub-tabs{display:flex;gap:7px;padding:10px 14px}
+.main-tab,.shot-tab,.sub-tab{flex:1;text-align:center;padding:10px 3px;border-radius:10px;background:#121827;border:1px solid #263352;color:#8c9bbd;font-size:11px;font-weight:bold}
+.main-tab.active,.shot-tab.active{background:linear-gradient(135deg,#ff5722,#ff9800);color:black}
+.sub-tab.active{border-color:#ff5722;color:white;background:#30202a}
+.shot-tabs{display:none}
+.match-list{padding:0 14px}
+.match-card{background:linear-gradient(145deg,#141c2f,#0e1422);border:1px solid #263352;border-radius:15px;padding:15px;margin-bottom:14px}
+.match-title{font-family:Orbitron;font-size:14px;color:white;margin-bottom:5px}
+.match-time{font-size:12px;color:#ff8a65;margin-bottom:12px}
+.prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#090d16;padding:10px 4px;border-radius:10px;margin-bottom:12px;text-align:center}
+.prize-box span{display:block;font-size:10px;color:#8c9bbd}
+.prize-box strong{font-size:14px;color:#ffc107}
+.card-bottom{display:flex;align-items:center;gap:10px}
+.slots-info{flex:1;font-size:12px;color:#a0aec0}
+.progress{height:7px;background:#263352;border-radius:10px;margin-top:5px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#ff5722,#ffc107)}
+.join-btn{background:linear-gradient(135deg,#ff5722,#ff9800);border:0;padding:10px 14px;border-radius:9px;color:black;font-weight:900;font-size:12px}
+.joined-btn{background:#00e676;color:black}
+.section-title{font-family:Orbitron;color:#ffc107;text-align:center;font-size:17px;padding:20px 10px 5px}
+.section-sub{text-align:center;color:#8c9bbd;font-size:12px;margin-bottom:15px}
+.content{padding:0 14px}
+.room-box{background:#090d16;border:1px dashed #00e676;padding:11px;border-radius:9px;margin-top:9px;font-size:13px;color:#00e676}
+.wallet-box{margin:16px 14px;background:linear-gradient(145deg,#19233c,#0f1524);padding:22px 18px;border-radius:18px;text-align:center;border:1px solid #ffc107}
+.wallet-box h1{font-family:Orbitron;font-size:35px;color:#ffc107;margin:10px}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.action-btn{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold}
+.dep-btn{background:#00e676;color:black}
+.wit-btn{background:#ff5722;color:white}
+.form-card{margin:14px;background:#141c2f;padding:16px;border-radius:14px;display:none;border:1px solid #2a395c}
+.form-card input,.form-card select{width:100%;padding:12px;margin:7px 0;background:#090d16;border:1px solid #263352;color:white;border-radius:9px}
+.bottom-nav{position:fixed;bottom:0;width:100%;background:#0d121e;display:flex;border-top:1px solid #263352;padding:10px 0 12px;z-index:100}
+.nav-item{flex:1;text-align:center;font-size:11px;font-weight:bold;color:#71809e}
+.nav-item.active{color:#ff5722}
+.modal-bg{display:none;position:fixed;inset:0;background:#000d;z-index:999;justify-content:center;align-items:center;padding:20px}
+.modal-box{background:#141c2f;border:1px solid #ff5722;border-radius:17px;padding:22px;text-align:center;width:100%;max-width:340px}
+.modal-box h3{font-family:Orbitron;color:#ffc107;margin-bottom:10px}
+.modal-box p{font-size:14px;color:#d0d8e8;margin-bottom:15px}
+.modal-box input{width:100%;padding:11px;margin-bottom:10px;background:#090d16;border:1px solid #ff5722;color:white;border-radius:8px}
+.modal-btn{background:linear-gradient(135deg,#ff5722,#ff9800);border:0;padding:11px 25px;border-radius:9px;font-weight:900;color:black}
+.winner-card{background:linear-gradient(145deg,#102d23,#101827);border:1px solid #00e676;border-radius:13px;padding:14px;margin-bottom:12px}
+.winner-card h4{color:#ffc107;font-family:Orbitron;font-size:13px;margin-bottom:8px}
+.winner-player{padding:8px;background:#08170f;border-radius:8px;margin:6px 0;font-size:13px}
+.winner-player strong{color:#00e676}
+.my-win{color:#ffc107;font-size:12px;font-weight:bold;margin-top:8px}
+.empty{text-align:center;padding:30px 10px;color:#71809e;font-size:13px}
+.small-btn{background:#263352;border:0;color:white;padding:8px;border-radius:8px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="logo">⚡ AR ESPORTS ⚡</div>
+<div class="wallet-pill" onclick="switchScreen('wallet')">🪙 <span id="topCoins">0</span></div>
+</div>
+
+<!-- HOME -->
+<div id="homeScreen" class="screen active">
+<div class="hero-banner">
+<div class="hero-tag" id="playerTag">👤 LOADING...</div>
+<h2>PLAY. DOMINATE. EARN.</h2>
+<p>कस्टम रूम खेलो और जीतो ढेर सारे Coins! 🪙</p>
+</div>
+
+<div class="main-tabs">
+<div class="main-tab active" onclick="selectMain('BR',this)">🔥 BATTLE ROYAL</div>
+<div class="main-tab" onclick="selectMain('CS',this)">⚔️ CLASH SQUAD</div>
+<div class="main-tab" onclick="selectMain('LW',this)">🐺 LONE WOLF</div>
+</div>
+
+<div class="shot-tabs" id="shotTabs">
+<div class="shot-tab active" onclick="selectShot('BODY',this)">🎯 BODY SHOT</div>
+<div class="shot-tab" onclick="selectShot('HEADSHOT',this)">💀 HEADSHOT</div>
+</div>
+
+<div class="sub-tabs">
+<div class="sub-tab active" onclick="selectSub('SOLO',this)">SOLO</div>
+<div class="sub-tab" onclick="selectSub('DUO',this)">DUO</div>
+<div class="sub-tab" id="squadTab" onclick="selectSub('SQUAD',this)">SQUAD</div>
+</div>
+<div class="match-list" id="matchList">
+<div class="empty">मैच लोड हो रहे हैं... ⏳</div>
+</div>
+</div>
+
+<!-- MY MATCHES -->
+<div id="matchesScreen" class="screen">
+<h3 class="section-title">🎮 MY MATCHES</h3>
+<p class="section-sub">आपके ज्वाइन किए हुए मैच और Room Details</p>
+<div class="content" id="joinedList"></div>
+</div>
+
+<!-- WINNER HISTORY -->
+<div id="historyScreen" class="screen">
+<h3 class="section-title">🏆 WINNER HISTORY</h3>
+<p class="section-sub">सभी टूर्नामेंट के घोषित Results</p>
+<div class="content" id="historyList"></div>
+</div>
+
+<!-- WALLET -->
+<div id="walletScreen" class="screen">
+<div class="wallet-box">
+<p style="color:#8c9bbd;font-size:12px">⚡ AR ESPORTS WALLET ⚡</p>
+<h1>🪙 <span id="walletCoins">0</span></h1>
+<p style="font-size:13px;color:#00e676;font-weight:bold">1 Coin = ₹1 INR</p>
+<div class="btn-row">
+<button class="action-btn dep-btn" onclick="toggleForm('depForm')">+ Coins खरीदें</button>
+<button class="action-btn wit-btn" onclick="toggleForm('witForm')">Withdraw</button>
+</div>
+</div>
+
+<div id="depForm" class="form-card">
+<h4 style="color:#00e676">📲 Deposit</h4>
+<select id="depCoins">
+<option value="">Select Coins</option>
+<option value="10">10 Coins - ₹10</option>
+<option value="20">20 Coins - ₹20</option>
+<option value="30">30 Coins - ₹30</option>
+<option value="50">50 Coins - ₹50</option>
+<option value="100">100 Coins - ₹100</option>
+</select>
+<input id="depGameName" placeholder="Free Fire Game Name">
+<button class="action-btn dep-btn" style="width:100%" onclick="submitDeposit()">DEPOSIT NOW 🚀</button>
+</div>
+
+<div id="witForm" class="form-card">
+<h4 style="color:#ff5722">💸 Withdraw</h4>
+<input id="witUpi" placeholder="UPI ID">
+<input id="witCoins" type="number" placeholder="कितने Coins निकालने हैं?">
+<button class="action-btn wit-btn" style="width:100%" onclick="submitWithdraw()">WITHDRAW 🚀</button>
+</div>
+</div>
+
+<div class="bottom-nav">
+<div class="nav-item active" onclick="switchScreen('home',this)">🏠<br>HOME</div>
+<div class="nav-item" onclick="switchScreen('matches',this)">🎮<br>MY MATCHES</div>
+<div class="nav-item" onclick="switchScreen('history',this)">🏆<br>HISTORY</div>
+<div class="nav-item" onclick="switchScreen('wallet',this)">💰<br>WALLET</div>
+</div>
+
+<!-- LOGIN -->
+<div class="modal-bg" id="loginModal">
+<div class="modal-box">
+<h3>⚡ AR ESPORTS LOGIN ⚡</h3>
+<p>अपना Free Fire Game Name और UID डालें:</p>
+<input id="inName" placeholder="Free Fire Game Name">
+<input id="inUid" type="number" placeholder="Free Fire UID">
+<button class="modal-btn" onclick="saveLogin()">START GAMING 🚀</button>
+</div>
+</div>
+
+<!-- MESSAGE -->
+<div class="modal-bg" id="proModal">
+<div class="modal-box">
+<h3 id="modalTitle">AR ESPORTS</h3>
+<p id="modalMsg"></p>
+<button class="modal-btn" onclick="closeModal()">OKAY</button>
+</div>
+</div>
+
+<script>
+const DB_URL="https://rajog-ab7ca-default-rtdb.firebaseio.com";
+
+let currentMain='BR';
+let currentShot='BODY';
+let currentSub='SOLO';
+let user=null;
+let userCoins=0;
+let allMatches={};
+
+try{
+user=JSON.parse(localStorage.getItem('ar_user'));
+}catch(e){user=null;}
+
+function popup(title,msg){
+$('modalTitle').innerText=title;
+$('modalMsg').innerText=msg;
+$('proModal').style.display='flex';
+}
+function closeModal(){$('proModal').style.display='none';}
+function $(id){return document.getElementById(id);}
+
+async function request(path,options={}){
+const res=await fetch(DB_URL+'/'+path+'.json',options);
+if(!res.ok)throw new Error('Firebase Error: '+res.status);
+return res.json();
+}
+
+function safe(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+async function initApp(){
+if(!user){
+$('loginModal').style.display='flex';
+return;
+}
+$('playerTag').innerText=`👤 ${user.name} (UID: ${user.uid})`;
+await syncUser();
+await loadMatches();
+}
+
+async function saveLogin(){
+const name=$('inName').value.trim();
+const uid=$('inUid').value.trim();
+if(!name||!uid)return alert('नाम और UID दोनों डालें!');
+
+user={name,uid};
+try{
+const existing=await request('users/'+uid);
+if(!existing){
+await request('users/'+uid,{method:'PUT',body:JSON.stringify({name,uid,coins:0})});
+}else if(String(existing.uid)!==uid){
+throw new Error('UID mismatch');
+}
+localStorage.setItem('ar_user',JSON.stringify(user));
+$('loginModal').style.display='none';
+await initApp();
+}catch(e){
+popup('ERROR','Server से कनेक्शन नहीं हो पाया: '+e.message);
+}
+}
+
+async function syncUser(){
+if(!user)return;
+try{
+const data=await request('users/'+user.uid);
+if(data){
+userCoins=Number(data.coins)||0;
+$('topCoins').innerText=userCoins;
+$('walletCoins').innerText=userCoins;
+}
+}catch(e){console.log(e);}
+}
+
+async function loadMatches(){
+try{
+allMatches=await request('matches')||{};
+renderMatches();
+renderJoined();
+renderHistory();
+}catch(e){
+$('matchList').innerHTML='<div class="empty">मैच लोड नहीं हो पाए।</div>';
+}
+}
+
+function selectMain(mode,el){
+currentMain=mode;
+document.querySelectorAll('.main-tab').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+$('shotTabs').style.display=(mode==='CS'||mode==='LW')?'flex':'none';
+$('squadTab').style.display=mode==='LW'?'none':'block';
+if(mode==='LW'&&currentSub==='SQUAD'){
+currentSub='SOLO';
+document.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.sub-tab')[0].classList.add('active');
+}
+renderMatches();
+}
+
+function selectShot(shot,el){
+currentShot=shot;
+document.querySelectorAll('.shot-tab').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function selectSub(sub,el){
+currentSub=sub;
+document.querySelectorAll('.sub-tab').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+renderMatches();
+}
+
+function renderMatches(){
+const list=$('matchList');
+const filtered=Object.entries(allMatches)
+.map(([id,m])=>({id,...m}))
+.filter(m=>m.main===currentMain&&m.sub===currentSub&&
+(currentMain==='BR'||m.shot===currentShot)&&m.status!=='completed'&&!m.result);
+
+if(!filtered.length){
+list.innerHTML='<div class="empty">अभी इस स्लॉट में कोई मैच लाइव नहीं है। ⏳</div>';
+return;
+}
+
+list.innerHTML=filtered.map(m=>{
+const players=m.players?Object.keys(m.players):[];
+const joined=user&&players.includes(user.uid);
+const total=Number(m.total)||1;
+const full=players.length>=total;
+
+return `
+<div class="match-card">
+<div style="color:#ffc107;font-size:11px;text-align:right">🗺️ ${safe(m.map||'BERMUDA')}</div>
+<div class="match-title">${safe(m.title)}</div>
+<div class="match-time">⏰ ${safe(m.time)}</div>
+<div class="prize-grid">
+<div class="prize-box"><span>🏆 PRIZE POOL</span><strong>🪙 ${Number(m.prize)||0}</strong></div>
+<div class="prize-box"><span>🔫 PER KILL</span><strong>🪙 ${Number(m.kill)||0}</strong></div>
+<div class="prize-box"><span>🎟️ ENTRY FEE</span><strong>🪙 ${Number(m.entry)||0}</strong></div>
+</div>
+<div class="card-bottom">
+<div class="slots-info">${players.length}/${total} Joined
+<div class="progress"><div class="progress-bar" style="width:${Math.min(100,players.length/total*100)}%"></div></div>
+</div>
+<button class="join-btn ${joined?'joined-btn':''}" ${joined||full?'disabled':''} onclick="joinMatch('${safe(m.id)}')">
+${joined?'JOINED ✅':full?'FULL':'JOIN NOW'}
+</button>
+</div>
+</div>`;
+}).join('');
+}
+
+async function joinMatch(id){
+if(!user)return popup('ERROR','पहले Login करें!');
+const m=allMatches[id];
+if(!m)return popup('ERROR','मैच नहीं मिला!');
+if(m.result||m.status==='completed')return popup('INFO','यह मैच पूरा हो चुका है!');
+
+try{
+// Latest data पढ़ें
+const latest=await request('matches/'+id);
+if(!latest||latest.result)return popup('INFO','यह मैच बंद हो चुका है!');
+const players=latest.players||{};
+if(players[user.uid])return popup('INFO','आप पहले ही यह मैच ज्वाइन कर चुके हैं!');
+if(Object.keys(players).length>=Number(latest.total))return popup('FULL','सारे Slots भर चुके हैं!');
+
+const freshUser=await request('users/'+user.uid);
+if(!freshUser)return popup('ERROR','Player Account नहीं मिला!');
+
+const fee=Number(latest.entry)||0;
+const balance=Number(freshUser.coins)||0;
+if(balance<fee)return popup('LOW COINS','Wallet में Coins कम हैं! पहले Coins खरीदें!');
+
+const newBalance=balance-fee;
+
+// दोनों बदलाव एक साथ भेजें
+const updates={};
+updates['users/'+user.uid+'/coins']=newBalance;
+updates['matches/'+id+'/players/'+user.uid]={name:user.name,uid:user.uid};
+
+const res=await fetch(DB_URL+'/.json',{
+method:'PATCH',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(updates)
+});
+if(!res.ok)throw new Error('Join failed: '+res.status);
+
+await syncUser();
+await loadMatches();
+popup('🎉 MATCH JOINED!',`${latest.title} ज्वाइन हो गया! ${fee} Coins काट लिए गए।`);
+}catch(e){popup('ERROR',e.message);}
+}
+
+function renderJoined(){
+if(!user)return;
+const joined=Object.entries(allMatches)
+.filter(([id,m])=>m.players&&m.players[user.uid]);
+
+if(!joined.length){
+$('joinedList').innerHTML='<div class="empty">आपने अभी कोई मैच ज्वाइन नहीं किया है।</div>';
+return;
+}
+
+$('joinedList').innerHTML=joined.map(([id,m])=>`
+<div class="match-card">
+<div class="match-title">${safe(m.title)}</div>
+<div class="match-time">⏰ ${safe(m.time)}</div>
+<p class="muted">${safe(m.main)} | ${safe(m.sub)}</p>
+${m.result?'<div class="room-box">🏁 MATCH COMPLETED</div>':`
+<div class="room-box">
+🔑 Room ID: ${safe(m.roomId||'जल्द अपडेट होगा')}<br>
+🔒 Password: ${safe(m.roomPass||'जल्द अपडेट होगा')}
+</div>`}
+${m.result?renderMyResult(m):''}
+</div>`).join('');
+}
+
+function renderMyResult(m){
+const winners=m.result.players||[];
+const won=winners.some(p=>String(p.uid)===String(user.uid));
+const me=winners.find(p=>String(p.uid)===String(user.uid));
+return won?`<div class="winner-card">
+<h4>🏆 YOU ARE A WINNER!</h4>
+<div class="winner-player">🪙 आपके Coins: <strong>+${me.prize}</strong></div>
+</div>`:'<p class="muted" style="margin-top:8px">Result घोषित हो गया है। इस मैच में आप Winner नहीं बने।</p>';
+}
+
+function renderHistory(){
+const list=Object.entries(allMatches).filter(([id,m])=>m.result);
+if(!list.length){
+$('historyList').innerHTML='<div class="empty">अभी कोई Winner घोषित नहीं हुआ है। 🏆</div>';
+return;
+}
+
+$('historyList').innerHTML=list.sort((a,b)=>(b[1].result.declaredAt||0)-(a[1].result.declaredAt||0)).map(([id,m])=>{
+const winners=m.result.players||[];
+const mine=winners.find(p=>String(p.uid)===String(user?.uid));
+return `
+<div class="winner-card">
+<h4>🏆 ${safe(m.title)}</h4>
+<p style="font-size:12px;color:#a0aec0">${safe(m.main)} | ${safe(m.sub)} | ${safe(m.time)}</p>
+<p style="margin-top:7px;color:#ffc107;font-weight:bold">👑 WINNING TEAM / PLAYER</p>
+${winners.map(p=>`
+<div class="winner-player">
+<strong>🏆 ${safe(p.name)}</strong><br>
+UID: ${safe(p.uid)}<br>
+🪙 Prize: ${Number(p.prize)||0} Coins
+${String(p.uid)===String(user?.uid)?'<br><span style="color:#ffc107">⭐ YOU</span>':''}
+</div>`).join('')}
+${mine?`<div class="my-win">🎉 आपने यह मैच जीता! +${mine.prize} Coins</div>`:''}
+</div>`;
+}).join('');
+}
+
+function switchScreen(name,el){
+document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+$(name+'Screen').classList.add('active');
+if(el){
+document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+}
+if(user){
+syncUser();
+loadMatches();
+}
+}
+
+function toggleForm(id){
+$('depForm').style.display=id==='depForm'?'block':'none';
+$('witForm').style.display=id==='witForm'?'block':'none';
+}
+
+function submitDeposit(){
+const amt=$('depCoins').value;
+const gameName=$('depGameName').value.trim();
+if(!amt)return popup('ERROR','Coins चुनें!');
+if(!gameName)return popup('ERROR','Game Name डालें!');
+const message=`Hello, I want to deposit ${amt} coins. My Game Name is ${gameName}. My UID is ${user.uid}.`;
+const url='https://wa.me/918757354529?text='+encodeURIComponent(message);
+window.location.href=url;
+}
+
+async function submitWithdraw(){
+const upi=$('witUpi').value.trim();
+const amt=Number($('witCoins').value);
+if(!upi||!Number.isInteger(amt)||amt<=0)return popup('ERROR','सही UPI ID और Coins डालें!');
+if(amt>userCoins)return popup('ERROR','Wallet में इतने Coins नहीं हैं!');
+
+if(!confirm(amt+' Coins Withdraw के लिए भेजें?'))return;
+
+try{
+const latest=await request('users/'+user.uid);
+if(!latest||Number(latest.coins)<amt)return popup('ERROR','Wallet Balance कम है!');
+const updates={};
+updates['users/'+user.uid+'/coins']=Number(latest.coins)-amt;
+
+const newReq={
+uid:user.uid,name:user.name,coins:amt,upi,status:'pending',createdAt:Date.now()
+};
+const res=await fetch(DB_URL+'/.json',{
+method:'PATCH',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(updates)
+});
+if(!res.ok)throw new Error('Wallet update failed');
+
+await request('withdraws',{method:'POST',body:JSON.stringify(newReq)});
+await syncUser();
+$('witUpi').value='';
+$('witCoins').value='';
+popup('WITHDRAW SENT!',`${amt} Coins की Request भेज दी गई है।`);
+}catch(e){popup('ERROR',e.message);}
+}
+
+initApp();
+</script>
+</body>
+</html>
