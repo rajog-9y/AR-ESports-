@@ -47,6 +47,9 @@ body{background:radial-gradient(circle at top,#161d31,#070a12);color:white;paddi
 .wit-btn{background:#ff5722;color:white}
 .form-card{margin:14px;background:#141c2f;padding:16px;border-radius:14px;display:none;border:1px solid #2a395c}
 .form-card input,.form-card select{width:100%;padding:12px;margin:7px 0;background:#090d16;border:1px solid #263352;color:white;border-radius:9px}
+.amt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.amt-btn{background:#090d16;border:1px solid #263352;color:#ffc107;padding:10px 0;border-radius:8px;font-family:Orbitron;font-size:12px;font-weight:bold;cursor:pointer}
+.amt-btn.active{background:linear-gradient(135deg,#ff5722,#ff9800);color:black;border-color:#ffc107}
 .bottom-nav{position:fixed;bottom:0;width:100%;background:#0d121e;display:flex;border-top:1px solid #263352;padding:10px 0 12px;z-index:100}
 .nav-item{flex:1;text-align:center;font-size:11px;font-weight:bold;color:#71809e}
 .nav-item.active{color:#ff5722}
@@ -161,10 +164,17 @@ body{background:radial-gradient(circle at top,#161d31,#070a12);color:white;paddi
 </div>
 
 <div id="witForm" class="form-card">
-<h4 style="color:#ff5722">💸 Withdraw</h4>
-<input id="witUpi" placeholder="UPI ID">
-<input id="witCoins" type="number" placeholder="कितने Coins निकालने हैं?">
-<button class="action-btn wit-btn" style="width:100%" onclick="submitWithdraw()">WITHDRAW 🚀</button>
+<h4 style="color:#ff5722;margin-bottom:6px">💸 Withdraw</h4>
+<p style="font-size:13px;color:#ffc107;font-weight:bold">आपको कितना Withdraw करना है?</p>
+<div class="amt-grid">
+<button type="button" class="amt-btn" onclick="selectWitAmt(50,this)">₹50</button>
+<button type="button" class="amt-btn" onclick="selectWitAmt(100,this)">₹100</button>
+<button type="button" class="amt-btn" onclick="selectWitAmt(200,this)">₹200</button>
+<button type="button" class="amt-btn" onclick="selectWitAmt(500,this)">₹500</button>
+</div>
+<input id="witCoins" type="number" placeholder="Selected Coins (50, 100, 200, 500)" readonly>
+<input id="witUpi" placeholder="PhonePe Number या UPI ID डालें">
+<button class="action-btn wit-btn" style="width:100%;margin-top:6px" onclick="submitWithdraw()">WITHDRAW 🚀</button>
 </div>
 
 <!-- TRANSACTION HISTORY -->
@@ -481,6 +491,9 @@ if(!user)return;
 const joined=Object.entries(allMatches)
 .filter(([id,m])=>m.players&&m.players[user.uid]);
 
+
+
+
 if(!joined.length){
 $('joinedList').innerHTML='<div class="empty">आपने अभी कोई मैच ज्वाइन नहीं किया है।</div>';
 return;
@@ -557,6 +570,12 @@ $('depForm').style.display=id==='depForm'?'block':'none';
 $('witForm').style.display=id==='witForm'?'block':'none';
 }
 
+function selectWitAmt(amt,el){
+$('witCoins').value=amt;
+document.querySelectorAll('.amt-btn').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+}
+
 function submitDeposit(){
 const amt=$('depCoins').value;
 const gameName=$('depGameName').value.trim();
@@ -570,7 +589,7 @@ window.location.href=url;
 async function submitWithdraw(){
 const upi=$('witUpi').value.trim();
 const amt=Number($('witCoins').value);
-if(!upi||!Number.isInteger(amt)||amt<=0)return popup('ERROR','सही UPI ID और Coins डालें!');
+if(!upi||!Number.isInteger(amt)||amt<=0)return popup('ERROR','सही Amount चुनें और PhonePe/UPI डालें!');
 if(amt>userCoins)return popup('ERROR','Wallet में इतने Coins नहीं हैं!');
 
 if(!confirm(amt+' Coins Withdraw के लिए भेजें?'))return;
@@ -597,6 +616,7 @@ await syncUser();
 await loadTransactions();
 $('witUpi').value='';
 $('witCoins').value='';
+document.querySelectorAll('.amt-btn').forEach(x=>x.classList.remove('active'));
 popup('WITHDRAW SENT!',`${amt} Coins की Request भेज दी गई है।`);
 }catch(e){popup('ERROR',e.message);}
 }
